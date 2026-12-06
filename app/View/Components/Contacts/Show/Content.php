@@ -36,14 +36,16 @@ class Content extends Component
         // Handle documents
         $docs = $this->contact->isCustomer() ? 'invoices' : 'bills';
 
-        // The summary below needs every document's transactions; the other relations are
-        // only rendered for the current page, so they are eager loaded for that page only.
+        // The summary below needs every document's transactions. Items and totals are only
+        // rendered for the current page, so they are eager loaded for that page only.
+        // last_history stays on the full query: it orders by created_at alone, and which of two
+        // histories with the same created_at wins depends on the query's id list.
         $this->documents = $this->contact->$docs()
-            ->with(['transactions', 'transactions.currency'])
+            ->with(['transactions', 'transactions.currency', 'contact', 'last_history'])
             ->get();
 
         $documents_page = $this->paginate($this->documents->sortByDesc('issued_at'));
-        $documents_page->getCollection()->load(['contact', 'last_history', 'items', 'totals']);
+        $documents_page->getCollection()->load(['items', 'totals']);
 
         $this->counts['documents'] = $this->documents->count();
 
