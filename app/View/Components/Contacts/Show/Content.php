@@ -36,10 +36,16 @@ class Content extends Component
         // Handle documents
         $docs = $this->contact->isCustomer() ? 'invoices' : 'bills';
 
-        // Eager load documents with necessary relations to prevent lazy loading
+        // The summary below needs every document's transactions. Items and totals are only
+        // rendered for the current page, so they are eager loaded for that page only.
+        // last_history stays on the full query: it orders by created_at alone, and which of two
+        // histories with the same created_at wins depends on the query's id list.
         $this->documents = $this->contact->$docs()
-            ->with(['transactions', 'transactions.currency', 'contact', 'last_history', 'items', 'totals'])
+            ->with(['transactions', 'transactions.currency', 'contact', 'last_history'])
             ->get();
+
+        $documents_page = $this->paginate($this->documents->sortByDesc('issued_at'));
+        $documents_page->getCollection()->load(['items', 'totals']);
 
         $this->counts['documents'] = $this->documents->count();
 
@@ -65,10 +71,15 @@ class Content extends Component
             }
         }
 
-        // Handle payments - eager load necessary relations to prevent lazy loading
-        $this->transactions = $this->contact->transactions()
-            ->with(['account', 'category', 'currency', 'contact', 'document', 'recurring'])
-            ->get();
+        // Handle payments - the paid total needs every transaction; the rendered relations
+        // are eager loaded for the current page only.
+        // Loads run in the same order as eager loading all of them on the query.
+        $this->transactions = $this->contact->transactions()->get();
+
+        $transactions_page = $this->paginate($this->transactions->sortByDesc('paid_at'));
+        $transactions_page->getCollection()->load(['account', 'category']);
+        $this->transactions->load('currency');
+        $transactions_page->getCollection()->load(['contact', 'document', 'recurring']);
 
         $this->counts['transactions'] = $this->transactions->count();
 
@@ -92,8 +103,8 @@ class Content extends Component
 
         $this->summary_amounts = $summary_amounts;
 
-        $this->transactions = $this->paginate($this->transactions->sortByDesc('paid_at'));
-        $this->documents = $this->paginate($this->documents->sortByDesc('issued_at'));
+        $this->transactions = $transactions_page;
+        $this->documents = $documents_page;
 
         return view('components.contacts.show.content');
     }
