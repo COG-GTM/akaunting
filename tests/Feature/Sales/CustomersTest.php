@@ -5,7 +5,9 @@ namespace Tests\Feature\Sales;
 use App\Exports\Sales\Customers\Customers as Export;
 use App\Jobs\Common\CreateContact;
 use App\Models\Common\Contact;
+use App\Models\Document\Document;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
@@ -30,6 +32,33 @@ class CustomersTest extends FeatureTestCase
             ->get(route('customers.show', $customer->id))
             ->assertStatus(200)
             ->assertSee($customer->email);
+    }
+
+    public function testItShouldLoadCustomerShowPageItemsForCurrentPageOnly()
+    {
+        $customer = $this->dispatch(new CreateContact($this->getRequest()));
+
+        $invoices = Document::factory()->invoice()->sent()->count(27)->create([
+            'contact_id' => $customer->id,
+            'contact_name' => $customer->name,
+        ]);
+
+        DB::enableQueryLog();
+
+        $this->loginAs()
+            ->get(route('customers.show', $customer->id))
+            ->assertStatus(200)
+            ->assertSee($invoices->sortByDesc('issued_at')->first()->document_number);
+
+        $items_queries = collect(DB::getQueryLog())->filter(function ($query) {
+            return str_contains($query['query'], 'document_items') && preg_match('/document_id.? in \(/', $query['query']);
+        });
+
+        $this->assertCount(1, $items_queries);
+        // Integer keys are inlined into the IN list rather than bound.
+        preg_match('/document_id.? in \(([^)]*)\)/', $items_queries->first()['query'], $matches);
+
+        $this->assertCount(25, explode(',', $matches[1]));
     }
 
     public function testItShouldSeeCustomerCreatePage()
