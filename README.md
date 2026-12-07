@@ -14,7 +14,7 @@ Online accounting software designed for small businesses and freelancers. Akaunt
 
 ## Requirements
 
-* PHP 8.1 to 8.3 (on PHP 8.4, `composer install` fails on a locked development dependency; `composer install --no-dev` works)
+* PHP 8.1 to 8.3 (on PHP 8.4, `composer install` fails on a locked development dependency; `composer install --no-dev` works for running the app, but the tests need PHP 8.3 or lower)
 * Node.js 18 or 20 (the asset pipeline does not build on Node 21+ yet)
 * Database (e.g.: MariaDB, MySQL, PostgreSQL, SQLite)
 * Web Server (eg: Apache, Nginx, IIS)
