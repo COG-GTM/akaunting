@@ -57,7 +57,7 @@
         "vue2-editor": "^2.10.3",
         "vue2-transitions": "^0.3.0",
         "vuedraggable": "^2.24.3",
-        "ws": "^8.14.2"
+        "ws": "^8.23.0"
     },
     "devDependencies": {
         "@babel/core": "^7.23.5",
@@ -93,7 +93,7 @@
         "lodash": "^4.17.21",
         "moment": ">=2.29.4",
         "jsonwebtoken": "^9.0.2",
-        "ws": "^8.14.2",
+        "ws": "^8.23.0",
         "postcss": "^8.4.32",
         "express": "^4.19.2",
         "body-parser": "^1.20.3"
