@@ -14,7 +14,7 @@ Online accounting software designed for small businesses and freelancers. Akaunt
 
 ## Requirements
 
-* PHP 8.1 or higher
+* PHP 8.1 to 8.3 (the locked dependencies do not install on PHP 8.4)
 * Node.js 18 or 20 (the asset pipeline does not build on Node 21+ yet)
 * Database (e.g.: MariaDB, MySQL, PostgreSQL, SQLite)
 * Web Server (eg: Apache, Nginx, IIS)
@@ -47,6 +47,14 @@ its asset URLs accordingly.
 Please, be very clear on your commit messages and Pull Requests, empty Pull Request messages may be rejected without reason.
 
 When contributing code to Akaunting, you must follow the PSR coding standards. The golden rule is: Imitate the existing Akaunting code.
+
+Run the test suite before opening a Pull Request. The tests use an in-memory SQLite database (set in `phpunit.xml`), so they need the `pdo_sqlite` PHP extension but no database server:
+
+```bash
+php artisan test --parallel
+```
+
+On a checkout where you have not run `php artisan install`, copy the test settings first: `cp .env.testing .env`.
 
 Please note that this project is released with a [Contributor Code of Conduct](https://akaunting.com/conduct). *By participating in this project you agree to abide by its terms*.
 
