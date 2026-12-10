@@ -1,7 +1,7 @@
 <?php
 
-// Define minimum supported PHP version
-define('AKAUNTING_PHP', '8.1.0');
+// Define minimum supported PHP version (patched against PHP2Shell: CVE-2026-109618 / CVE-2026-109619)
+define('AKAUNTING_PHP', '8.2.35');
 
 // Check PHP version
 if (version_compare(PHP_VERSION, AKAUNTING_PHP, '<')) {

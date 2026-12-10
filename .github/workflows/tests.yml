@@ -16,7 +16,7 @@ jobs:
 
     strategy:
       matrix:
-        php: ['8.1', '8.2', '8.3']
+        php: ['8.2', '8.3']
 
     steps:
       - name: Checkout code
@@ -34,6 +34,23 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, ctype, dom, fileinfo, intl, gd, json, mbstring, pdo, pdo_sqlite, openssl, sqlite, xml, zip
           coverage: none
+
+      - name: Verify PHP2Shell patched runtime
+        run: |
+          php -v
+          php -r '
+            $floors = ["8.2" => "8.2.35", "8.3" => "8.3.36", "8.4" => "8.4.27", "8.5" => "8.5.12"];
+            $branch = PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;
+            if (!isset($floors[$branch])) {
+                fwrite(STDERR, "::error::PHP " . PHP_VERSION . " is unsupported/EOL and vulnerable to PHP2Shell (CVE-2026-109618 / CVE-2026-109619)\n");
+                exit(1);
+            }
+            if (version_compare(PHP_VERSION, $floors[$branch], "<")) {
+                fwrite(STDERR, "::error::PHP " . PHP_VERSION . " is below the PHP2Shell fix floor " . $floors[$branch] . "\n");
+                exit(1);
+            }
+            echo "Verified patched PHP runtime: " . PHP_VERSION . " (>= " . $floors[$branch] . ")\n";
+          '
 
       - name: Copy .env
         run: cp .env.testing .env
