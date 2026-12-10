@@ -41,6 +41,17 @@ class PhpRuntimeSecurityTest extends TestCase
         $this->assertStringContainsString('8.3.36', $workflow);
     }
 
+    public function testPleskPhpFinderDoesNotSelectEolPhpVersions(): void
+    {
+        $finder = file_get_contents(dirname(__DIR__, 2) . '/overrides/symfony/process/PhpExecutableFinder.php');
+
+        $this->assertIsString($finder);
+        $this->assertStringNotContainsString('/opt/plesk/php/8.0/bin/php', $finder);
+        $this->assertStringNotContainsString('/opt/plesk/php/8.1/bin/php', $finder);
+        $this->assertStringContainsString('/opt/plesk/php/8.3/bin/php', $finder);
+        $this->assertStringContainsString('/opt/plesk/php/8.2/bin/php', $finder);
+    }
+
     public function testActiveRuntimeIsPatchedAgainstPhp2Shell(): void
     {
         $branch = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
