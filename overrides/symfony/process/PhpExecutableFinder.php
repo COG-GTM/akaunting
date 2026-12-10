@@ -40,16 +40,11 @@ class PhpExecutableFinder
         }
 
         if ($this->isPlesk()) {
-            $php_80 = '/opt/plesk/php/8.0/bin/php';
-            $php_81 = '/opt/plesk/php/8.1/bin/php';
+            $php_83 = '/opt/plesk/php/8.3/bin/php';
             $php_82 = '/opt/plesk/php/8.2/bin/php';
 
-            if (@is_executable($php_80)) {
-                return $php_80;
-            }
-
-            if (@is_executable($php_81)) {
-                return $php_81;
+            if (@is_executable($php_83)) {
+                return $php_83;
             }
 
             if (@is_executable($php_82)) {

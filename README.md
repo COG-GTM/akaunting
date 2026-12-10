@@ -14,7 +14,7 @@ Online accounting software designed for small businesses and freelancers. Akaunt
 
 ## Requirements
 
-* PHP 8.1 or higher
+* PHP 8.2.35 or higher (8.2.35+ or 8.3.36+; PHP 8.1 is EOL and vulnerable to PHP2Shell, CVE-2026-109618 / CVE-2026-109619)
 * Node.js 18 or 20 (the asset pipeline does not build on Node 21+ yet)
 * Database (e.g.: MariaDB, MySQL, PostgreSQL, SQLite)
 * Web Server (eg: Apache, Nginx, IIS)
