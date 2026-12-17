@@ -618,7 +618,9 @@ class Document extends Model
                         'id' => 'index-more-actions-show-' . $this->id,
                     ],
                 ];
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+                // The route for this action may not exist (e.g. for a custom type); skip the action.
+            }
         }
 
         try {
@@ -633,7 +635,9 @@ class Document extends Model
                     ],
                 ];
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -645,7 +649,9 @@ class Document extends Model
                     'id' => 'index-line-actions-duplicate-' . $this->type . '-' . $this->id,
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         if (
             $this->status != 'paid'
@@ -677,7 +683,9 @@ class Document extends Model
                         ],
                     ];
                 }
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+                // The route for this action may not exist (e.g. for a custom type); skip the action.
+            }
         }
 
         try {
@@ -691,7 +699,9 @@ class Document extends Model
                     'target' => '_blank',
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -704,7 +714,9 @@ class Document extends Model
                     'target' => '_blank',
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         if (! str_contains($this->type, 'recurring')) {
             if ($this->status != 'cancelled') {
@@ -724,7 +736,9 @@ class Document extends Model
                             '@click' => 'onShareLink("' . route('modals.'. $prefix . '.share.create', $this->id) . '")',
                         ],
                     ];
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
 
                 try {
                     if (! empty($this->contact) && $this->contact->has_email && ($this->type == 'invoice')) {
@@ -740,7 +754,9 @@ class Document extends Model
                             ],
                         ];
                     }
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
             }
 
             $actions[] = [
@@ -758,7 +774,9 @@ class Document extends Model
                             'id' => 'index-line-actions-cancel-' . $this->type . '-'  . $this->id,
                         ],
                     ];
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
 
                 $actions[] = [
                     'type' => 'divider',
@@ -778,7 +796,9 @@ class Document extends Model
                     ],
                     'model' => $this,
                 ];
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+                // The route for this action may not exist (e.g. for a custom type); skip the action.
+            }
         } else {
             if ($this->recurring && $this->recurring->status != 'ended') {
                 try {
@@ -791,7 +811,9 @@ class Document extends Model
                             'id' => 'index-line-actions-end-' . $this->type . '-' . $this->id,
                         ],
                     ];
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
             }
         }
 

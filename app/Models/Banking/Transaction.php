@@ -579,7 +579,9 @@ class Transaction extends Model
                     'id' => 'index-line-actions-show-' . $this->type . '-'  . $this->id,
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             if (! $this->reconciled && empty($this->document_id) && $this->isNotTransferTransaction() && $this->isNotJournalTransaction()) {
@@ -593,7 +595,9 @@ class Transaction extends Model
                     ],
                 ];
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             if (empty($this->document_id) 
@@ -611,7 +615,9 @@ class Transaction extends Model
                     ],
                 ];
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             if (
@@ -638,7 +644,9 @@ class Transaction extends Model
                     'type' => 'divider',
                 ];
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -651,7 +659,9 @@ class Transaction extends Model
                     'target' => '_blank',
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -664,7 +674,9 @@ class Transaction extends Model
                     'target' => '_blank',
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         if ($prefix != 'recurring-transactions') {
             if ($this->isNotTransferTransaction() && $this->isNotJournalTransaction()) {
@@ -684,7 +696,9 @@ class Transaction extends Model
                             '@click' => 'onShareLink("' . route('modals.transactions.share.create', $this->id) . '")',
                         ],
                     ];
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
 
                 try {
                     if (! empty($this->contact) && $this->contact->email) {
@@ -700,7 +714,9 @@ class Transaction extends Model
                             ],
                         ];
                     }
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
 
                 $actions[] = [
                     'type' => 'divider',
@@ -721,7 +737,9 @@ class Transaction extends Model
                             'model' => $this,
                         ];
                     }
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
             }
         } else {
             if ($this->recurring && $this->recurring->status != 'ended') {
@@ -735,7 +753,9 @@ class Transaction extends Model
                             'id' => 'index-line-actions-end-' . $this->type . '-'  . $this->id,
                         ],
                     ];
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                    // The route for this action may not exist (e.g. for a custom type); skip the action.
+                }
             }
         }
 
