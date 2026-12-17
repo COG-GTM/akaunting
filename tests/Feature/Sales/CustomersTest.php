@@ -148,7 +148,13 @@ class CustomersTest extends FeatureTestCase
         $this->loginAs()
             ->delete(route('customers.destroy', $customer->id))
             ->assertStatus(200)
-            ->assertJson(['success' => false]);
+            ->assertJson([
+                'success' => false,
+                'message' => trans('messages.warning.deleted', [
+                    'name' => $customer->name,
+                    'text' => strtolower(trans_choice('general.invoices', 1)),
+                ]),
+            ]);
 
         $this->assertFlashLevel('danger');
 
