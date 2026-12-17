@@ -143,7 +143,7 @@ class CustomersTest extends FeatureTestCase
     {
         $customer = $this->dispatch(new CreateContact($this->getRequest()));
 
-        Document::factory()->invoice()->create(['contact_id' => $customer->id]);
+        Document::factory()->invoice()->draft()->create(['contact_id' => $customer->id]);
 
         $this->loginAs()
             ->delete(route('customers.destroy', $customer->id))
