@@ -50,7 +50,7 @@ class Kernel extends HttpKernel
 
         'api' => [
             'header.www.authenticate', // Centralize WWW-Authenticate handling for API 401 responses
-            'auth.dynamic.once', // Unified: Bearer (OAuth) OR Basic Auth — auto-detected per request
+            'auth.dynamic.once', // Bearer only: OIDC access token, or OAuth module token when enabled
             'auth.disabled',
             'throttle:api',
             'permission:read-api',
@@ -154,7 +154,6 @@ class Kernel extends HttpKernel
     protected $middlewareAliases = [
         // Laravel
         'auth' => \App\Http\Middleware\Authenticate::class,
-        'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
@@ -171,9 +170,9 @@ class Kernel extends HttpKernel
 
         // Akaunting
         'api.key' => \App\Http\Middleware\RedirectIfNoApiKey::class,
-        'auth.basic.once' => \App\Http\Middleware\AuthenticateOnceWithBasicAuth::class,
+        'auth.oidc.once' => \App\Http\Middleware\AuthenticateOnceWithOidc::class,
         'auth.oauth.once' => \App\Http\Middleware\AuthenticateOnceWithOAuth::class,
-        'auth.dynamic.once' => \App\Http\Middleware\AuthenticateOnceWithDynamicApi::class, // Unified Bearer+Basic, per-request detection (active: api group)
+        'auth.dynamic.once' => \App\Http\Middleware\AuthenticateOnceWithDynamicApi::class, // OIDC or OAuth Bearer, per-request detection (active: api group)
         'auth.disabled' => \App\Http\Middleware\LogoutIfUserDisabled::class,
         'auth.redirect' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'company.identify' => \App\Http\Middleware\IdentifyCompany::class,

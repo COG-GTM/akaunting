@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
+use Tests\Traits\OidcTokens;
 
 class BillsTest extends FeatureTestCase
 {
+    use OidcTokens;
+
     public function testItShouldUseVendorPaymentTemplateForBillPayments()
     {
         $email_template = config('type.document.' . Document::BILL_TYPE . '.transaction.email_template');
@@ -76,7 +79,7 @@ class BillsTest extends FeatureTestCase
 
         $this->withExceptionHandling()
             ->withHeaders([
-                'Authorization' => 'Basic ' . base64_encode('test@company.com:123456'),
+                'Authorization' => 'Bearer ' . $this->oidcToken(),
             ])
             ->postJson(route('api.documents.store', ['search' => 'type:bill']), $request)
             ->assertStatus(422)
