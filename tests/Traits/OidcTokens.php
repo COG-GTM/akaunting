@@ -61,6 +61,7 @@ trait OidcTokens
             'aud' => 'akaunting-api',
             'sub' => 'test-user',
             'email' => 'test@company.com',
+            'email_verified' => true,
             'iat' => time(),
             'exp' => time() + 300,
         ], $claims);

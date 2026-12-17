@@ -69,9 +69,10 @@ class AuthenticateOnceWithOidc
             return null;
         }
 
-        $email = $claims?->{config('oidc.email_claim', 'email')} ?? null;
+        $email_claim = config('oidc.email_claim', 'email');
+        $email = $claims?->{$email_claim} ?? null;
 
-        if (! is_string($email) || $email === '' || (isset($claims->email_verified) && $claims->email_verified !== true)) {
+        if (! is_string($email) || $email === '' || ($email_claim === 'email' && ($claims->email_verified ?? null) !== true)) {
             return null;
         }
 

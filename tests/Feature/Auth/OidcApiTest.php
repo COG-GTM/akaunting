@@ -24,6 +24,13 @@ class OidcApiTest extends FeatureTestCase
             ->assertUnauthorized();
     }
 
+    public function testItShouldRejectEmailWithoutVerification()
+    {
+        $this->withToken($this->oidcToken(['email_verified' => null]))
+            ->getJson(route('api.ping'))
+            ->assertUnauthorized();
+    }
+
     public function testItShouldRejectUnverifiedEmail()
     {
         $this->withToken($this->oidcToken(['email_verified' => false]))
@@ -76,6 +83,7 @@ class OidcApiTest extends FeatureTestCase
             'iss' => $this->oidcIssuer,
             'aud' => 'akaunting-api',
             'email' => 'test@company.com',
+            'email_verified' => true,
             'exp' => time() + 300,
         ]));
 
