@@ -797,7 +797,7 @@ class Document extends Model
                     'model' => $this,
                 ];
             } catch (\Exception $e) {
-                // The route for this action may not exist (e.g. for a custom type); skip the action.
+                // Defensive: skip the delete action if building it fails; its route is resolved later when the button renders.
             }
         } else {
             if ($this->recurring && $this->recurring->status != 'ended') {
