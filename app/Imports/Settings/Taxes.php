@@ -40,9 +40,7 @@ class Taxes extends Import
             if ($compound_tax) {
                 $this->request_class = null;
 
-                // TODO: Add exception error
-                // throw new \Exception('Compound tax already exists.');
-
+                // Only one compound tax is allowed; skip the duplicate row instead of failing the import.
                 return [];
             }
         }

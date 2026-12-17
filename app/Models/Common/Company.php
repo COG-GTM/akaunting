@@ -73,7 +73,6 @@ class Company extends Eloquent implements Ownable
         parent::boot();
 
         try {
-            // TODO will optimize..
             static::retrieved(function($model) {
                 $model->setCommonSettingsAsAttributes();
             });
@@ -293,7 +292,7 @@ class Company extends Eloquent implements Ownable
 
     public function setCommonSettingsAsAttributes()
     {
-        try { // TODO will optimize..
+        try {
             $settings = $this->settings;
 
             $groups = [
@@ -334,7 +333,7 @@ class Company extends Eloquent implements Ownable
 
     public function unsetCommonSettingsFromAttributes()
     {
-        try { // TODO will optimize..
+        try {
             $settings = $this->settings;
 
             $groups = [

@@ -5,6 +5,7 @@ namespace Tests\Feature\Sales;
 use App\Exports\Sales\Customers\Customers as Export;
 use App\Jobs\Common\CreateContact;
 use App\Models\Common\Contact;
+use App\Models\Document\Document;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Maatwebsite\Excel\Facades\Excel;
@@ -140,8 +141,24 @@ class CustomersTest extends FeatureTestCase
 
     public function testItShouldNotDeleteCustomerIfHasRelations()
     {
-        $this->assertTrue(true);
-        //TODO : This will write after done invoice and revenues tests.
+        $customer = $this->dispatch(new CreateContact($this->getRequest()));
+
+        Document::factory()->invoice()->draft()->create(['contact_id' => $customer->id]);
+
+        $this->loginAs()
+            ->delete(route('customers.destroy', $customer->id))
+            ->assertStatus(200)
+            ->assertJson([
+                'success' => false,
+                'message' => trans('messages.warning.deleted', [
+                    'name' => $customer->name,
+                    'text' => strtolower(trans_choice('general.invoices', 1)),
+                ]),
+            ]);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted('contacts', ['id' => $customer->id]);
     }
 
     public function testItShouldExportCustomers()
