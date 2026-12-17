@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
+use Tests\Traits\OidcTokens;
 
 class TransactionsTest extends FeatureTestCase
 {
+    use OidcTokens;
+
     public function testItShouldSeeTransactionListPage()
     {
         $this->loginAs()
@@ -84,7 +87,7 @@ class TransactionsTest extends FeatureTestCase
         $request['paid_at'] = '2025-12-22 00:00:00';
 
         $this->withHeaders([
-                'Authorization' => 'Basic ' . base64_encode('test@company.com:123456'),
+                'Authorization' => 'Bearer ' . $this->oidcToken(),
             ])
             ->postJson(route('api.transactions.store'), $request)
             ->assertStatus(201);
@@ -106,7 +109,7 @@ class TransactionsTest extends FeatureTestCase
 
         $this->withExceptionHandling()
             ->withHeaders([
-                'Authorization' => 'Basic ' . base64_encode('test@company.com:123456'),
+                'Authorization' => 'Bearer ' . $this->oidcToken(),
             ])
             ->postJson(route('api.transactions.store'), $request)
             ->assertStatus(422)

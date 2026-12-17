@@ -15,9 +15,12 @@ use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
+use Tests\Traits\OidcTokens;
 
 class InvoicesTest extends FeatureTestCase
 {
+    use OidcTokens;
+
     public function testItShouldSeeInvoiceListPage()
     {
         $this->loginAs()
@@ -241,7 +244,7 @@ class InvoicesTest extends FeatureTestCase
 
         $this->withExceptionHandling()
             ->withHeaders([
-                'Authorization' => 'Basic ' . base64_encode('test@company.com:123456'),
+                'Authorization' => 'Bearer ' . $this->oidcToken(),
             ])
             ->postJson(route('api.documents.store', ['search' => 'type:invoice']), $request)
             ->assertStatus(422)

@@ -51,6 +51,7 @@
         "guzzlehttp/guzzle": "^7.4",
         "intervention/image": "^2.5",
         "intervention/imagecache": "^2.5",
+        "jumbojett/openid-connect-php": "^1.0",
         "laracasts/flash": "3.2.*",
         "laravel/framework": "^10.0",
         "laravel/sanctum": "^3.2",
