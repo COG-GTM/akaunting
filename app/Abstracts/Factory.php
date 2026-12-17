@@ -29,7 +29,7 @@ abstract class Factory extends BaseFactory
 
         config(['mail.default' => 'array']);
 
-        // TODO: this location was put to make US | for "gmail.co.uk" issue
+        // Created here with the default (en_US) locale to avoid "gmail.co.uk" style emails.
         $this->faker = \Faker\Factory::create();
 
         $this->setUser();

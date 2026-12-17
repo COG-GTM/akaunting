@@ -73,7 +73,6 @@ class Queue extends Provider
 
             $company->makeCurrent();
 
-            // TODO: Move queue control at the beginning of the closure
             if (should_queue()) {
                 $this->registerModules();
             }
