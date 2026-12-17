@@ -31,7 +31,7 @@ class CalculationToQuantityTest extends TestCase
 
     public function testItRejectsCodeAndMalformedInput(): void
     {
-        foreach (['1/0', '2--2', '1.2.3', '1 2', '(1+2', '()', '6., 3', '1/*x*/2', 'phpinfo()'] as $input) {
+        foreach (['1/0', '2--2', '1.2.3', '1 2', '(1+2', '()', '6., 3', '1/*x*/2', 'phpinfo()', str_repeat('(', 300) . '1' . str_repeat(')', 300)] as $input) {
             try {
                 calculation_to_quantity($input);
                 $this->fail('Expected an exception for ' . $input);

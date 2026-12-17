@@ -473,7 +473,7 @@ if (! function_exists('calculation_to_quantity')) {
             throw new \InvalidArgumentException('Invalid mathematical expression.');
         }
 
-        if (! preg_match('/^[0-9,+\-x*\/().\s]+$/', $quantity)) {
+        if (strlen($quantity) > 255 || ! preg_match('/^[0-9,+\-x*\/().\s]+$/', $quantity)) {
             throw new \InvalidArgumentException('Invalid mathematical expression.');
         }
 
