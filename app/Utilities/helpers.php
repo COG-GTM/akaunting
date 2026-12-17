@@ -480,10 +480,102 @@ if (! function_exists('calculation_to_quantity')) {
         $quantity = str_replace(',', '.', $quantity);
         $quantity = str_ireplace('x', '*', $quantity);
 
+        if (! preg_match_all('/\G\s*(\*\*|\+\+|--|\d+\.?\d*|\.\d+|[-+*\/()])\s*/', $quantity, $matches)
+            || strlen(implode('', $matches[0])) !== strlen($quantity)
+        ) {
+            throw new \InvalidArgumentException('Invalid mathematical expression.');
+        }
+
+        $tokens = $matches[1];
+        $pos = 0;
+
+        $peek = function () use (&$tokens, &$pos) {
+            return $tokens[$pos] ?? null;
+        };
+
+        // Recursive descent with PHP operator precedence: ** (right assoc) > unary +/- > * / > + -
+        $expression = null;
+        $unary = null;
+
+        $primary = function () use (&$tokens, &$pos, $peek, &$expression) {
+            $token = $tokens[$pos++] ?? null;
+
+            if ($token === '(') {
+                $value = $expression();
+
+                if ($peek() !== ')') {
+                    throw new \InvalidArgumentException('Invalid mathematical expression.');
+                }
+
+                $pos++;
+
+                return $value;
+            }
+
+            if ($token === null || ! is_numeric($token)) {
+                throw new \InvalidArgumentException('Invalid mathematical expression.');
+            }
+
+            return $token + 0;
+        };
+
+        $power = function () use (&$pos, $peek, $primary, &$unary) {
+            $base = $primary();
+
+            if ($peek() === '**') {
+                $pos++;
+
+                return $base ** $unary();
+            }
+
+            return $base;
+        };
+
+        $unary = function () use (&$pos, $peek, $power, &$unary) {
+            $token = $peek();
+
+            if ($token === '-' || $token === '+') {
+                $pos++;
+                $value = $unary();
+
+                return $token === '-' ? -$value : +$value;
+            }
+
+            return $power();
+        };
+
+        $term = function () use (&$pos, $peek, $unary) {
+            $value = $unary();
+
+            while (in_array($token = $peek(), ['*', '/'], true)) {
+                $pos++;
+                $right = $unary();
+                $value = $token === '*' ? $value * $right : $value / $right;
+            }
+
+            return $value;
+        };
+
+        $expression = function () use (&$pos, $peek, $term) {
+            $value = $term();
+
+            while (in_array($token = $peek(), ['+', '-'], true)) {
+                $pos++;
+                $right = $term();
+                $value = $token === '+' ? $value + $right : $value - $right;
+            }
+
+            return $value;
+        };
+
         try {
-            $result = eval('return ' . $quantity . ';');
-        } catch (\Throwable $e) {
+            $result = $expression();
+        } catch (\DivisionByZeroError $e) {
             throw new \InvalidArgumentException('Error evaluating the expression: ' . $e->getMessage());
+        }
+
+        if ($pos !== count($tokens)) {
+            throw new \InvalidArgumentException('Invalid mathematical expression.');
         }
 
         if (! is_numeric($result)) {
