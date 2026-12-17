@@ -177,7 +177,7 @@ function runDropdown(dropdownToggleEl) {
     const dropdownMenuEl = document.getElementById(dropdownMenuId); // options
     const placement = dropdownToggleEl.getAttribute("data-dropdown-placement");
 
-    var element = dropdownToggleEl;
+    let element = dropdownToggleEl;
 
     while (element.nodeName !== "BUTTON") {
         element = element.parentNode;
@@ -201,7 +201,7 @@ function runDropdown(dropdownToggleEl) {
         dropdownMenuEl.classList.toggle("block");
 
         function handleDropdownOutsideClick(event) {
-            var targetElement = event.target; // clicked element
+            const targetElement = event.target; // clicked element
 
             if (
                 targetElement !== dropdownMenuEl &&
@@ -309,8 +309,8 @@ function runTooltip(tooltipToggleEl) {
         }
     }
 
-    var showEvents = [];
-    var hideEvents = [];
+    let showEvents = [];
+    let hideEvents = [];
 
     switch (trigger) {
         case "hover":
