@@ -1,5 +1,5 @@
-var staticCacheName = "pwa-v" + new Date().getTime();
-var filesToCache = [
+const staticCacheName = "pwa-v" + new Date().getTime();
+const filesToCache = [
     'public/img/pwa/icon-192x192.png',
     'public/img/pwa/icon-512x512.png'
 ];
