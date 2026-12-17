@@ -300,7 +300,9 @@ class Version300 extends Listener
                     $notification->markAsRead();
                 }
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // Marking notifications as read is best effort and must not fail the update.
+        }
     }
 
     public function getTransactionNumber($number): string

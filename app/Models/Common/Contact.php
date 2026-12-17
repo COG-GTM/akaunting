@@ -366,7 +366,9 @@ class Contact extends Model
                     'id' => 'index-line-actions-show-' . $this->type . '-' . $this->id,
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -378,7 +380,9 @@ class Contact extends Model
                     'id' => 'index-line-actions-edit-' . $this->type . '-' . $this->id,
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $actions[] = [
@@ -390,7 +394,9 @@ class Contact extends Model
                     'id' => 'index-line-actions-duplicate-' . $this->type . '-' . $this->id,
                 ],
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // The route for this action may not exist (e.g. for a custom type); skip the action.
+        }
 
         try {
             $delete_type = trans_choice('general.' . $translation_prefix, 1);
@@ -406,7 +412,9 @@ class Contact extends Model
                 ],
                 'model' => $this,
             ];
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+            // Defensive: skip the delete action if building it fails; its route is resolved later when the button renders.
+        }
 
         return $actions;
     }
