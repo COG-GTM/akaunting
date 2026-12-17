@@ -26,5 +26,6 @@ return [
 
     // Seconds to cache the discovery document and JWKS.
     'cache_ttl' => (int) env('OIDC_CACHE_TTL', 3600),
+    'timeout' => (int) env('OIDC_TIMEOUT', 5),
 
 ];

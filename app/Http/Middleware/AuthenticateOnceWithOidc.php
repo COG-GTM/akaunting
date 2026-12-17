@@ -23,7 +23,9 @@ class AuthenticateOnceWithOidc
                 'message' => 'Unauthenticated.',
                 'error' => 'invalid_token',
                 'error_description' => 'The access token provided is expired, revoked, malformed, or invalid.',
-            ], 401);
+            ], 401, [
+                'WWW-Authenticate' => sprintf('Bearer realm="%s", error="invalid_token"', config('app.name', 'Akaunting')),
+            ]);
         }
 
         Auth::setUser($user);
@@ -39,7 +41,7 @@ class AuthenticateOnceWithOidc
         $issuer = config('oidc.issuer');
         $claims = json_decode(base64_decode(strtr(explode('.', $token)[1] ?? '', '-_', '+/')), false);
 
-        return ! empty($issuer) && is_object($claims) && rtrim((string) ($claims->iss ?? ''), '/') === rtrim($issuer, '/');
+        return ! empty($issuer) && is_object($claims) && is_string($claims->iss ?? null) && rtrim($claims->iss, '/') === rtrim($issuer, '/');
     }
 
     protected function resolveUser(string $token)
@@ -57,6 +59,8 @@ class AuthenticateOnceWithOidc
             'issuer' => $issuer,
         ]);
 
+        $client->setTimeout((int) config('oidc.timeout', 5));
+
         try {
             $claims = $client->validateAccessToken($token);
         } catch (\Throwable $e) {
@@ -67,7 +71,7 @@ class AuthenticateOnceWithOidc
 
         $email = $claims?->{config('oidc.email_claim', 'email')} ?? null;
 
-        if (! is_string($email) || $email === '') {
+        if (! is_string($email) || $email === '' || (isset($claims->email_verified) && $claims->email_verified !== true)) {
             return null;
         }
 

@@ -17,11 +17,19 @@ class OidcApiTest extends FeatureTestCase
             ->assertJson(['status' => 'ok']);
     }
 
-    public function testItShouldAcceptAuthorizedPartyAsAudience()
+    public function testItShouldRejectAuthorizedPartyWithoutAudience()
     {
         $this->withToken($this->oidcToken(['aud' => 'account', 'azp' => 'akaunting-api']))
             ->getJson(route('api.ping'))
-            ->assertOk();
+            ->assertUnauthorized();
+    }
+
+    public function testItShouldRejectUnverifiedEmail()
+    {
+        $this->withToken($this->oidcToken(['email_verified' => false]))
+            ->getJson(route('api.ping'))
+            ->assertUnauthorized()
+            ->assertHeader('WWW-Authenticate', 'Bearer realm="' . config('app.name') . '", error="invalid_token"');
     }
 
     public function testItShouldRejectBasicAuth()

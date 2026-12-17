@@ -4,6 +4,7 @@ namespace App\Utilities;
 
 use Illuminate\Support\Facades\Cache;
 use Jumbojett\OpenIDConnectClient;
+use Jumbojett\OpenIDConnectClientException;
 
 class OidcClient extends OpenIDConnectClient
 {
@@ -13,7 +14,7 @@ class OidcClient extends OpenIDConnectClient
      * Validate an access token issued by the provider and return its claims.
      *
      * The signature is checked against the provider's JWKS (symmetric and
-     * unsigned tokens are rejected), then iss, aud/azp, exp and nbf.
+     * unsigned tokens are rejected), then iss, aud, exp and nbf.
      */
     public function validateAccessToken(string $jwt): ?object
     {
@@ -34,7 +35,7 @@ class OidcClient extends OpenIDConnectClient
         $client_id = $this->getClientID();
 
         $valid_issuer = rtrim((string) ($claims->iss ?? ''), '/') === rtrim($this->getIssuer(), '/');
-        $valid_audience = in_array($client_id, (array) ($claims->aud ?? []), true) || ($claims->azp ?? null) === $client_id;
+        $valid_audience = in_array($client_id, (array) ($claims->aud ?? []), true);
         $not_expired = isset($claims->exp) && is_numeric($claims->exp) && $claims->exp >= $now - $leeway;
         $active = ! isset($claims->nbf) || $claims->nbf <= $now + $leeway;
 
@@ -46,6 +47,10 @@ class OidcClient extends OpenIDConnectClient
      */
     protected function fetchURL(string $url, string $post_body = null, array $headers = [])
     {
+        if (parse_url($url, PHP_URL_SCHEME) !== 'https') {
+            throw new OpenIDConnectClientException('OIDC provider URLs must use https: ' . $url);
+        }
+
         if ($post_body !== null) {
             return parent::fetchURL($url, $post_body, $headers);
         }
