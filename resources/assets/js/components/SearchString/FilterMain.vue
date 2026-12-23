@@ -216,8 +216,12 @@
                 now.setTime(now.getTime() + 1 * 3600 * 1000);
                 let expires = now.toUTCString();
 
-                let search_string = {};
-                search_string[path] = {};
+                let search_string = Object.create(null);
+                let path_filters = Object.create(null);
+
+                if (path !== '__proto__' && path !== 'constructor' && path !== 'prototype') {
+                    search_string[path] = path_filters;
+                }
 
                 this.filtered.forEach(function (filter, index) {
                     if (list) {
@@ -260,11 +264,15 @@
                         args += this.selected_options[index].key + ':' + this.selected_values[index].key + ' ';
                     }
 
-                    search_string[path][this.selected_options[index].key] = {
-                        'key': Array.isArray(this.selected_values[index]) ? this.selected_values[index] : this.selected_values[index].key,
-                        'value': Array.isArray(this.selected_values[index]) ? this.selected_values[index] : this.selected_values[index].value,
-                        'operator': this.selected_operator[index].key,
-                    };
+                    let option_key = this.selected_options[index].key;
+
+                    if (option_key !== '__proto__' && option_key !== 'constructor' && option_key !== 'prototype') {
+                        path_filters[option_key] = {
+                            'key': Array.isArray(this.selected_values[index]) ? this.selected_values[index] : this.selected_values[index].key,
+                            'value': Array.isArray(this.selected_values[index]) ? this.selected_values[index] : this.selected_values[index].value,
+                            'operator': this.selected_operator[index].key,
+                        };
+                    }
                 }, this);
 
                 Cookies.set('search-string', search_string, expires);
